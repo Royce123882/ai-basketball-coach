@@ -18,6 +18,11 @@ class Settings(BaseSettings):
     # OpenAI
     openai_api_key: str = ""
 
+    # Google API (for Google Docs export)
+    google_client_id: str = ""
+    google_client_secret: str = ""
+    google_redirect_uri: str = "http://localhost:8000/api/export/oauth/callback"
+
     # Video Processing
     temp_video_dir: str = "/tmp/videos"
     frame_extraction_fps: float = 1.0
