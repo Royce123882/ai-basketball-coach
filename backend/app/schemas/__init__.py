@@ -1,4 +1,21 @@
 from .analysis import AnalysisResponse, AnalysisStartResponse, FeedbackResponse, PossessionResponse, SummaryResponse
+from .training import (
+    DrillCreate,
+    DrillFilter,
+    DrillResponse,
+    PlannedDrillResponse,
+    PlannedDrillUpdate,
+    PlayerProfileCreate,
+    PlayerProfileResponse,
+    PlayerProfileUpdate,
+    TrainingDayResponse,
+    TrainingDayUpdate,
+    TrainingPlanCreate,
+    TrainingPlanResponse,
+    TrainingPlanStartResponse,
+    TrainingPlanSummary,
+    WeeklyProgressResponse,
+)
 from .video import VideoCreate, VideoResponse, VideoUploadResponse
 
 __all__ = [
@@ -9,5 +26,20 @@ __all__ = [
     "AnalysisStartResponse",
     "PossessionResponse",
     "FeedbackResponse",
-    "SummaryResponse"
+    "SummaryResponse",
+    "PlayerProfileCreate",
+    "PlayerProfileUpdate",
+    "PlayerProfileResponse",
+    "DrillCreate",
+    "DrillResponse",
+    "DrillFilter",
+    "PlannedDrillResponse",
+    "PlannedDrillUpdate",
+    "TrainingDayResponse",
+    "TrainingDayUpdate",
+    "TrainingPlanCreate",
+    "TrainingPlanResponse",
+    "TrainingPlanSummary",
+    "TrainingPlanStartResponse",
+    "WeeklyProgressResponse",
 ]

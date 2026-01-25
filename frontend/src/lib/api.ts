@@ -64,6 +64,132 @@ export interface Summary {
   improvement_feedback_count: number;
 }
 
+// Training Planner Types
+export type Position = 'point_guard' | 'shooting_guard' | 'small_forward' | 'power_forward' | 'center' | 'wing' | 'big';
+export type SkillLevel = 'beginner' | 'intermediate' | 'advanced' | 'competitive';
+export type TrainingGoal = 'shooting' | 'ball_handling' | 'defense' | 'conditioning' | 'court_vision' | 'finishing' | 'rebounding';
+export type PlanStatus = 'generating' | 'active' | 'completed' | 'archived' | 'error';
+export type DrillCategory = 'shooting' | 'ball_handling' | 'defense' | 'conditioning' | 'footwork' | 'finishing' | 'passing' | 'rebounding';
+export type DrillDifficulty = 'beginner' | 'intermediate' | 'advanced';
+
+export interface PlayerProfile {
+  id: number;
+  name: string;
+  position: Position;
+  skill_level: SkillLevel;
+  primary_goals: string[];
+  training_days_per_week: number;
+  minutes_per_session: number;
+  height_inches: number | null;
+  weight_lbs: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PlayerProfileCreate {
+  name: string;
+  position: Position;
+  skill_level?: SkillLevel;
+  primary_goals?: TrainingGoal[];
+  training_days_per_week?: number;
+  minutes_per_session?: number;
+  height_inches?: number;
+  weight_lbs?: number;
+}
+
+export interface Drill {
+  id: number;
+  name: string;
+  description: string;
+  instructions: string;
+  category: DrillCategory;
+  difficulty: DrillDifficulty;
+  min_duration_minutes: number;
+  max_duration_minutes: number;
+  equipment_needed: string[] | null;
+  space_required: string | null;
+  coaching_cue: string | null;
+  easier_variation: string | null;
+  harder_variation: string | null;
+  targets_skills: string[] | null;
+}
+
+export interface PlannedDrill {
+  id: number;
+  drill_id: number;
+  order_index: number;
+  planned_duration_minutes: number;
+  planned_sets: number | null;
+  planned_reps: number | null;
+  reason: string | null;
+  is_completed: boolean;
+  completed_at: string | null;
+  actual_duration_minutes: number | null;
+  difficulty_rating: number | null;
+  player_notes: string | null;
+  drill: Drill;
+}
+
+export interface TrainingDay {
+  id: number;
+  day_of_week: number;
+  date: string;
+  focus_area: string | null;
+  is_rest_day: boolean;
+  is_game_day: boolean;
+  planned_duration_minutes: number;
+  actual_duration_minutes: number | null;
+  is_completed: boolean;
+  completed_at: string | null;
+  notes: string | null;
+  planned_drills: PlannedDrill[];
+}
+
+export interface TrainingPlan {
+  id: number;
+  player_id: number;
+  name: string;
+  week_start: string;
+  week_end: string;
+  focus_theme: string | null;
+  status: PlanStatus;
+  total_duration_minutes: number;
+  primary_skills: string[] | null;
+  game_film_insights: string[] | null;
+  created_at: string;
+  completed_at: string | null;
+  error_message: string | null;
+  training_days: TrainingDay[];
+}
+
+export interface TrainingPlanSummary {
+  id: number;
+  name: string;
+  week_start: string;
+  week_end: string;
+  focus_theme: string | null;
+  status: PlanStatus;
+  total_duration_minutes: number;
+  days_completed: number;
+  total_days: number;
+  created_at: string;
+}
+
+export interface WeeklyProgress {
+  plan_id: number;
+  week_start: string;
+  week_end: string;
+  total_planned_minutes: number;
+  total_actual_minutes: number;
+  days_completed: number;
+  total_training_days: number;
+  drills_completed: number;
+  total_drills: number;
+  completion_percentage: number;
+  focus_area_breakdown: Record<string, number>;
+  notes: string[];
+}
+
 // API Functions
 export async function uploadVideo(file: File, onProgress?: (progress: number) => void): Promise<{ id: number; filename: string; status: string; message: string; stream_url: string }> {
   const formData = new FormData();
@@ -121,6 +247,110 @@ export async function listVideos(skip = 0, limit = 20): Promise<{ videos: Video[
 
 export async function loadDemoVideo(): Promise<{ id: number; filename: string; status: string; message: string; stream_url: string }> {
   const response = await api.post('/api/videos/demo');
+  return response.data;
+}
+
+// Training Planner API Functions
+
+// Player Profiles
+export async function createPlayerProfile(data: PlayerProfileCreate): Promise<PlayerProfile> {
+  const response = await api.post('/api/training/profiles', data);
+  return response.data;
+}
+
+export async function getPlayerProfile(profileId: number): Promise<PlayerProfile> {
+  const response = await api.get(`/api/training/profiles/${profileId}`);
+  return response.data;
+}
+
+export async function listPlayerProfiles(): Promise<PlayerProfile[]> {
+  const response = await api.get('/api/training/profiles');
+  return response.data;
+}
+
+export async function updatePlayerProfile(profileId: number, data: Partial<PlayerProfileCreate>): Promise<PlayerProfile> {
+  const response = await api.patch(`/api/training/profiles/${profileId}`, data);
+  return response.data;
+}
+
+export async function deletePlayerProfile(profileId: number): Promise<void> {
+  await api.delete(`/api/training/profiles/${profileId}`);
+}
+
+// Training Plans
+export async function createTrainingPlan(data: {
+  player_id: number;
+  week_start: string;
+  focus_theme?: string;
+  include_game_insights?: boolean;
+}): Promise<{ id: number; player_id: number; status: PlanStatus; message: string }> {
+  const response = await api.post('/api/training/plans', data);
+  return response.data;
+}
+
+export async function getTrainingPlan(planId: number): Promise<TrainingPlan> {
+  const response = await api.get(`/api/training/plans/${planId}`);
+  return response.data;
+}
+
+export async function listTrainingPlans(playerId?: number, status?: PlanStatus): Promise<TrainingPlanSummary[]> {
+  const params: Record<string, string | number> = {};
+  if (playerId) params.player_id = playerId;
+  if (status) params.status = status;
+  const response = await api.get('/api/training/plans', { params });
+  return response.data;
+}
+
+export async function deleteTrainingPlan(planId: number): Promise<void> {
+  await api.delete(`/api/training/plans/${planId}`);
+}
+
+export async function getPlanProgress(planId: number): Promise<WeeklyProgress> {
+  const response = await api.get(`/api/training/plans/${planId}/progress`);
+  return response.data;
+}
+
+// Training Days
+export async function updateTrainingDay(dayId: number, data: {
+  is_completed?: boolean;
+  actual_duration_minutes?: number;
+  notes?: string;
+  is_game_day?: boolean;
+}): Promise<TrainingDay> {
+  const response = await api.patch(`/api/training/days/${dayId}`, data);
+  return response.data;
+}
+
+// Planned Drills
+export async function updatePlannedDrill(drillId: number, data: {
+  is_completed?: boolean;
+  actual_duration_minutes?: number;
+  actual_sets?: number;
+  actual_reps?: number;
+  difficulty_rating?: number;
+  player_notes?: string;
+}): Promise<PlannedDrill> {
+  const response = await api.patch(`/api/training/planned-drills/${drillId}`, data);
+  return response.data;
+}
+
+// Drills Library
+export async function listDrills(params?: {
+  category?: DrillCategory;
+  difficulty?: DrillDifficulty;
+  search?: string;
+}): Promise<Drill[]> {
+  const response = await api.get('/api/training/drills', { params });
+  return response.data;
+}
+
+export async function getDrill(drillId: number): Promise<Drill> {
+  const response = await api.get(`/api/training/drills/${drillId}`);
+  return response.data;
+}
+
+export async function seedDrills(): Promise<{ message: string; seeded: number; skipped: number }> {
+  const response = await api.post('/api/training/drills/seed');
   return response.data;
 }
 

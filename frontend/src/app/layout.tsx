@@ -30,12 +30,6 @@ export default function RootLayout({
                   </a>
                 </div>
                 <div className="flex items-center gap-4">
-                  <a
-                    href="/upload"
-                    className="text-gray-600 hover:text-gray-900 font-medium"
-                  >
-                    Upload
-                  </a>
                 </div>
               </div>
             </div>
