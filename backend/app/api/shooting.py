@@ -11,10 +11,10 @@ import json
 import os
 import tempfile
 from datetime import datetime
-from typing import List
+from typing import List, Optional
 
 from app.config import get_settings
-from app.db.database import get_db
+from app.db.database import SessionLocal, get_db
 from app.models.shooting import (
     DrillRecommendation,
     Shot,
@@ -25,6 +25,8 @@ from app.models.shooting import (
 from app.models.video import Video, VideoStatus
 from app.schemas.shooting import (
     DrillRecommendationResponse,
+    FormAnalysis,
+    FormCheckpointScore,
     MissPatternAnalysis,
     ShootingReportResponse,
     ShootingSessionResponse,
@@ -59,16 +61,17 @@ def get_shooting_coach_service() -> ShootingCoachService:
     return ShootingCoachService()
 
 
-async def run_shooting_analysis(
+def run_shooting_analysis(
     session_id: int,
     video_id: int,
-    db: Session,
     storage: StorageService,
     processor: ShootingVideoProcessor,
     vision: ShootingVisionService,
     coach: ShootingCoachService
 ):
     """Background task to run full shooting analysis pipeline."""
+    # Create a new database session for the background task
+    db = SessionLocal()
     try:
         session = db.query(ShootingSession).filter(ShootingSession.id == session_id).first()
         video = db.query(Video).filter(Video.id == video_id).first()
@@ -226,11 +229,16 @@ async def run_shooting_analysis(
 
     except Exception as e:
         print(f"Shooting analysis error: {e}")
-        session = db.query(ShootingSession).filter(ShootingSession.id == session_id).first()
-        if session:
-            session.status = ShootingSessionStatus.ERROR
-            session.error_message = str(e)
-            db.commit()
+        try:
+            session = db.query(ShootingSession).filter(ShootingSession.id == session_id).first()
+            if session:
+                session.status = ShootingSessionStatus.ERROR
+                session.error_message = str(e)
+                db.commit()
+        except Exception:
+            pass  # Ignore errors during error handling
+    finally:
+        db.close()
 
 
 @router.post("/start/{video_id}", response_model=ShootingSessionStartResponse)
@@ -282,7 +290,6 @@ async def start_shooting_analysis(
         run_shooting_analysis,
         session.id,
         video_id,
-        db,
         storage,
         processor,
         vision,
@@ -382,7 +389,6 @@ async def get_shooting_report(
         )
 
     # Calculate average form scores
-    from app.schemas.shooting import FormAnalysis, FormCheckpointScore
     avg_scores = _calculate_average_form_scores(session.shots)
 
     # Get coaching cues from shots
@@ -452,7 +458,7 @@ async def get_drill_library():
     return {"drills": drills}
 
 
-def _get_primary_miss_direction(session: ShootingSession) -> str:
+def _get_primary_miss_direction(session: ShootingSession) -> Optional[str]:
     """Determine the primary miss direction."""
     misses = {
         "left": session.left_miss_count,
@@ -467,10 +473,8 @@ def _get_primary_miss_direction(session: ShootingSession) -> str:
     return max(misses, key=misses.get)
 
 
-def _calculate_average_form_scores(shots: List[Shot]):
+def _calculate_average_form_scores(shots: List[Shot]) -> FormAnalysis:
     """Calculate average form scores across all shots."""
-    from app.schemas.shooting import FormAnalysis, FormCheckpointScore
-
     checkpoints = ["stance", "elbow_alignment", "release_point", "follow_through", "balance", "rhythm"]
     averages = {}
 
