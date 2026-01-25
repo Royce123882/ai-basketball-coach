@@ -17,6 +17,7 @@ Your personal AI-powered basketball development platform. Get structured feedbac
 - **Drill Library**: Curated drills across shooting, ball handling, defense, conditioning, and more
 - **Progress Tracking**: Mark drills complete, rate difficulty, and add personal notes
 - **Game Integration**: Training plans can incorporate insights from your analyzed game footage
+- **Google Docs Export**: Export training plans to Google Docs for easy sharing and printing
 
 ## Tech Stack
 
@@ -100,6 +101,10 @@ npm run dev
 | `MINIO_ROOT_USER` | MinIO admin user | minioadmin |
 | `MINIO_ROOT_PASSWORD` | MinIO admin password | minioadmin123 |
 | `MINIO_PUBLIC_ENDPOINT` | Public MinIO URL for browser access | localhost:9000 |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID (for Docs export) | Optional |
+| `GOOGLE_CLIENT_SECRET` | Google OAuth client secret | Optional |
+| `GOOGLE_REDIRECT_URI` | OAuth callback URL | http://localhost:8000/api/export/oauth/callback |
+| `OAUTH_CALLBACK_BASE_URL` | Frontend URL for OAuth redirects | http://localhost:3000 |
 
 ## License
 

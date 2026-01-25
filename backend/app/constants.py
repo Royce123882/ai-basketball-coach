@@ -40,6 +40,7 @@ MAX_FRAMES_PER_VISION_REQUEST = 5
 DEMO_VIDEO_YOUTUBE_ID = "C6QLjN7oVwA"
 DEMO_VIDEO_YOUTUBE_URL = f"https://www.youtube.com/watch?v={DEMO_VIDEO_YOUTUBE_ID}"
 DEMO_VIDEO_NAME = "demo-basketball-game.mp4"
+DEMO_VIDEO_PATH = "/app/samples/basketball-game.mp4"
 
 # Timeout for downloading demo video (YouTube downloads may take longer)
 DEMO_VIDEO_DOWNLOAD_TIMEOUT_SECONDS = 120
@@ -487,4 +488,43 @@ SKILL_LEVEL_INTENSITY = {
     "intermediate": 0.85,
     "advanced": 1.0,
     "competitive": 1.15,  # Push slightly beyond standard
+}
+
+# =============================================================================
+# GOOGLE DOCS EXPORT
+# =============================================================================
+
+# OAuth scopes required for Google Docs and Drive
+GOOGLE_DOCS_SCOPES = [
+    "https://www.googleapis.com/auth/documents",
+    "https://www.googleapis.com/auth/drive.file",
+]
+
+# Day names for training plan formatting
+DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+# Folder name for storing exported training plans in Google Drive
+GOOGLE_DRIVE_EXPORT_FOLDER = "AI Basketball Coach Training Plan"
+
+# Color palette for Google Docs export
+GOOGLE_DOCS_COLORS = {
+    "orange": {"red": 0.95, "green": 0.45, "blue": 0.1},      # Basketball orange
+    "blue": {"red": 0.13, "green": 0.47, "blue": 0.76},       # Primary blue
+    "green": {"red": 0.18, "green": 0.62, "blue": 0.34},      # Success green
+    "gray": {"red": 0.4, "green": 0.4, "blue": 0.4},          # Subtle gray
+    "light_gray": {"red": 0.6, "green": 0.6, "blue": 0.6},    # Lighter gray
+    "dark": {"red": 0.2, "green": 0.2, "blue": 0.2},          # Dark text
+    "rest_purple": {"red": 0.5, "green": 0.3, "blue": 0.7},   # Rest day purple
+}
+
+# Category colors for drill types in Google Docs export
+GOOGLE_DOCS_CATEGORY_COLORS = {
+    "shooting": {"red": 0.85, "green": 0.3, "blue": 0.2},
+    "ball_handling": {"red": 0.2, "green": 0.5, "blue": 0.85},
+    "defense": {"red": 0.2, "green": 0.65, "blue": 0.35},
+    "conditioning": {"red": 0.9, "green": 0.55, "blue": 0.1},
+    "passing": {"red": 0.55, "green": 0.35, "blue": 0.75},
+    "finishing": {"red": 0.8, "green": 0.25, "blue": 0.45},
+    "rebounding": {"red": 0.4, "green": 0.6, "blue": 0.3},
+    "footwork": {"red": 0.3, "green": 0.55, "blue": 0.65},
 }

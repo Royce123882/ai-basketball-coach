@@ -182,6 +182,23 @@ For each drill, you can:
 - Add personal notes
 - Track actual duration
 
+#### Exporting to Google Docs
+
+You can export your training plan to Google Docs for easy sharing, printing, or offline access.
+
+1. **Click "Export to Google Docs"** - Button appears on active or completed plans
+2. **Authorize with Google** - You'll be redirected to Google to grant permission
+3. **View Your Document** - After authorization, the document opens automatically
+
+The exported document includes:
+- Plan name and week dates
+- Focus theme and total duration
+- Game film insights (if included)
+- Daily schedules with all drills
+- Instructions, sets/reps, and coaching cues
+
+**Requirements**: Google Docs export requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to be configured. See the README for setup instructions.
+
 ### Drill Library
 
 The system includes a curated library of basketball drills across categories:
@@ -356,6 +373,15 @@ curl -X POST "http://localhost:8000/api/training/drills/seed"
 #### List Drills
 ```bash
 curl "http://localhost:8000/api/training/drills"
+```
+
+#### Export Training Plan to Google Docs
+```bash
+# Initialize export (returns OAuth authorization URL)
+curl "http://localhost:8000/api/export/google-docs/init/{plan_id}"
+
+# After OAuth callback, the document is created automatically
+# User is redirected to the new Google Doc
 ```
 
 ---

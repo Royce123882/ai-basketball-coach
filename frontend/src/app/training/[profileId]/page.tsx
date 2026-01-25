@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   getPlayerProfile,
@@ -10,6 +10,7 @@ import {
   getTrainingPlan,
   deleteTrainingPlan,
   getPlanProgress,
+  initGoogleDocsExport,
   TrainingPlan,
   TrainingPlanSummary,
   WeeklyProgress,
@@ -21,7 +22,9 @@ const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Satu
 export default function ProfileDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const profileId = parseInt(params.profileId as string);
+  const exportError = searchParams.get('export_error');
 
   const {
     profile,
@@ -44,6 +47,7 @@ export default function ProfileDetailPage() {
   const [showNewPlanForm, setShowNewPlanForm] = useState(false);
   const [focusTheme, setFocusTheme] = useState('');
   const [includeGameInsights, setIncludeGameInsights] = useState(true);
+  const [isExporting, setIsExporting] = useState(false);
 
   // Get next Monday's date
   const getNextMonday = () => {
@@ -61,6 +65,15 @@ export default function ProfileDetailPage() {
     loadProfile();
     loadPlans();
   }, [profileId]);
+
+  // Handle export error from URL params
+  useEffect(() => {
+    if (exportError) {
+      setError(`Export failed: ${exportError}`);
+      // Clean up the URL
+      router.replace(`/training/${profileId}`);
+    }
+  }, [exportError, profileId, router]);
 
   // Poll for plan generation completion
   const pollPlanStatus = useCallback(async (planId: number) => {
@@ -184,6 +197,20 @@ export default function ProfileDetailPage() {
       }
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Failed to delete plan');
+    }
+  }
+
+  async function handleExportToGoogleDocs(planId: number) {
+    setIsExporting(true);
+    setError(null);
+
+    try {
+      const result = await initGoogleDocsExport(planId);
+      // Redirect to Google OAuth
+      window.location.href = result.authorization_url;
+    } catch (err: any) {
+      setError(err.response?.data?.detail || 'Failed to initiate export. Make sure Google API is configured.');
+      setIsExporting(false);
     }
   }
 
@@ -440,9 +467,33 @@ export default function ProfileDetailPage() {
                         <p className="text-primary-600">{currentPlan.focus_theme}</p>
                       )}
                     </div>
-                    <span className="text-sm text-gray-500">
-                      {currentPlan.total_duration_minutes} min total
-                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-gray-500">
+                        {currentPlan.total_duration_minutes} min total
+                      </span>
+                      {(currentPlan.status === 'active' || currentPlan.status === 'completed') && (
+                        <button
+                          onClick={() => handleExportToGoogleDocs(currentPlan.id)}
+                          disabled={isExporting}
+                          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                          title="Export to Google Docs"
+                        >
+                          {isExporting ? (
+                            <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
+                              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                          ) : (
+                            <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                              <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z" fill="white"/>
+                              <path d="M14 2V8H20L14 2Z" fill="rgba(255,255,255,0.7)"/>
+                              <path d="M8 13H16V14.5H8V13ZM8 16H13V17.5H8V16ZM8 10H16V11.5H8V10Z" fill="#4285F4"/>
+                            </svg>
+                          )}
+                          {isExporting ? 'Exporting...' : 'Export'}
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   {/* Game Insights */}

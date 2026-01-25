@@ -7,6 +7,7 @@ from app.config import get_settings
 from app.constants import (
     ALLOWED_VIDEO_TYPES,
     DEMO_VIDEO_NAME,
+    DEMO_VIDEO_PATH,
     MAX_VIDEO_SIZE_BYTES,
     MAX_VIDEO_SIZE_MB,
 )
@@ -220,10 +221,6 @@ async def list_videos(
         "skip": skip,
         "limit": limit
     }
-
-
-# Path to the demo video file
-DEMO_VIDEO_PATH = "/app/samples/basketball-game.mp4"
 
 
 @router.post("/demo", response_model=VideoUploadResponse)

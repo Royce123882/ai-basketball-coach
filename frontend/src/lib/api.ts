@@ -365,4 +365,35 @@ export async function seedDrills(): Promise<{ message: string; seeded: number; s
   return response.data;
 }
 
+// Export to Google Docs
+export interface ExportInitResponse {
+  authorization_url: string;
+  message: string;
+}
+
+export interface ExportResultResponse {
+  document_id: string;
+  document_url: string;
+  title: string;
+  message: string;
+}
+
+export async function initGoogleDocsExport(planId: number): Promise<ExportInitResponse> {
+  const response = await api.get(`/api/export/google-docs/init/${planId}`);
+  return response.data;
+}
+
+export async function exportToGoogleDocs(
+  planId: number,
+  accessToken: string,
+  refreshToken?: string
+): Promise<ExportResultResponse> {
+  const body: { access_token: string; refresh_token?: string } = { access_token: accessToken };
+  if (refreshToken) {
+    body.refresh_token = refreshToken;
+  }
+  const response = await api.post(`/api/export/google-docs/export/${planId}`, body);
+  return response.data;
+}
+
 export default api;
