@@ -238,6 +238,55 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Shooting Coach Section */}
+      <section className="py-16 bg-gradient-to-r from-orange-500 to-orange-600">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row items-center gap-8">
+            <div className="flex-1 text-white">
+              <div className="flex items-center gap-2 mb-4">
+                <span className="text-4xl">🏀</span>
+                <span className="bg-white/20 px-3 py-1 rounded-full text-sm font-medium">
+                  NEW
+                </span>
+              </div>
+              <h2 className="text-3xl font-bold mb-4">AI Shooting Coach</h2>
+              <p className="text-xl text-orange-100 mb-6">
+                Upload your shooting practice video and get detailed form analysis,
+                miss pattern insights, and personalized drill recommendations.
+              </p>
+              <ul className="space-y-2 mb-6">
+                <li className="flex items-center gap-2">
+                  <span className="text-orange-200">&#10003;</span>
+                  Form analysis across 6 checkpoints
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-orange-200">&#10003;</span>
+                  Miss pattern detection (left/right/short/long)
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="text-orange-200">&#10003;</span>
+                  Personalized drill recommendations
+                </li>
+              </ul>
+              <Link
+                href="/shooting/upload"
+                className="inline-flex items-center gap-2 bg-white text-orange-600 font-semibold py-3 px-6 rounded-lg transition-colors hover:bg-gray-100"
+              >
+                Try Shooting Coach
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </Link>
+            </div>
+            <div className="flex-shrink-0">
+              <div className="w-48 h-48 bg-white/10 rounded-full flex items-center justify-center">
+                <span className="text-8xl">🎯</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
       <section className="py-20 bg-primary-600">
         <div className="max-w-4xl mx-auto text-center px-4">

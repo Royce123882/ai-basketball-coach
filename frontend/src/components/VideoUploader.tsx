@@ -3,10 +3,21 @@
 import { useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { useAnalysisStore } from '@/stores/analysisStore';
-import { uploadVideo, getVideo } from '@/lib/api';
+import { useShootingStore } from '@/stores/shootingStore';
+import { uploadVideo, getVideo, Video } from '@/lib/api';
 
-export default function VideoUploader() {
-  const { setVideo, setUploadProgress, setIsUploading } = useAnalysisStore();
+interface VideoUploaderProps {
+  storeType?: 'analysis' | 'shooting';
+  onUploadComplete?: (video: Video) => void;
+}
+
+export default function VideoUploader({ storeType = 'analysis', onUploadComplete }: VideoUploaderProps) {
+  const analysisStore = useAnalysisStore();
+  const shootingStore = useShootingStore();
+
+  // Use the appropriate store based on storeType
+  const store = storeType === 'shooting' ? shootingStore : analysisStore;
+  const { setVideo, setUploadProgress, setIsUploading } = store;
 
   const onDrop = useCallback(
     async (acceptedFiles: File[]) => {
@@ -24,6 +35,11 @@ export default function VideoUploader() {
         // Fetch the full video object
         const video = await getVideo(result.id);
         setVideo(video);
+
+        // Call the callback if provided
+        if (onUploadComplete) {
+          onUploadComplete(video);
+        }
       } catch (error: any) {
         console.error('Upload error:', error);
         alert(error.response?.data?.detail || 'Failed to upload video');
@@ -31,7 +47,7 @@ export default function VideoUploader() {
         setIsUploading(false);
       }
     },
-    [setVideo, setUploadProgress, setIsUploading]
+    [setVideo, setUploadProgress, setIsUploading, onUploadComplete]
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({

@@ -124,4 +124,142 @@ export async function loadDemoVideo(): Promise<{ id: number; filename: string; s
   return response.data;
 }
 
+// =============================================================================
+// Shooting Coach Types (Option A)
+// =============================================================================
+
+export interface FormCheckpointScore {
+  score: number | null;
+  note: string | null;
+}
+
+export interface Shot {
+  id: number;
+  start_time: number;
+  end_time: number;
+  result: 'made' | 'missed_left' | 'missed_right' | 'missed_short' | 'missed_long' | 'missed_unknown' | 'unknown';
+  shot_type: 'catch_and_shoot' | 'pull_up' | 'free_throw' | 'floater' | 'post_shot' | 'layup' | 'unknown';
+  vision_description: string | null;
+  confidence: number;
+  stance_score: number | null;
+  stance_note: string | null;
+  elbow_alignment_score: number | null;
+  elbow_alignment_note: string | null;
+  release_point_score: number | null;
+  release_point_note: string | null;
+  follow_through_score: number | null;
+  follow_through_note: string | null;
+  balance_score: number | null;
+  balance_note: string | null;
+  rhythm_score: number | null;
+  rhythm_note: string | null;
+  overall_form_score: number | null;
+  coaching_cue: string | null;
+}
+
+export interface DrillRecommendation {
+  id: number;
+  drill_name: string;
+  drill_description: string;
+  setup_instructions: string | null;
+  addresses_issue: string;
+  form_checkpoint: string | null;
+  priority: number;
+  reps_per_session: number;
+  sessions_per_week: number;
+  confidence: number;
+}
+
+export interface ShootingSession {
+  id: number;
+  video_id: number;
+  status: 'pending' | 'extracting_frames' | 'analyzing_shots' | 'generating_feedback' | 'completed' | 'error';
+  progress: number;
+  created_at: string;
+  completed_at: string | null;
+  error_message: string | null;
+  total_shots: number;
+  shots_made: number;
+  shooting_percentage: number | null;
+  left_miss_count: number;
+  right_miss_count: number;
+  short_miss_count: number;
+  long_miss_count: number;
+  form_strengths: string[] | null;
+  form_weaknesses: string[] | null;
+  primary_focus: string | null;
+  shots: Shot[];
+  drill_recommendations: DrillRecommendation[];
+}
+
+export interface MissPatternAnalysis {
+  total_misses: number;
+  left_percentage: number;
+  right_percentage: number;
+  short_percentage: number;
+  long_percentage: number;
+  primary_miss_direction: string | null;
+  pattern_confidence: number;
+}
+
+export interface ShootingReport {
+  session_id: number;
+  total_shots: number;
+  shots_made: number;
+  shooting_percentage: number;
+  miss_pattern: MissPatternAnalysis;
+  form_strengths: string[];
+  form_weaknesses: string[];
+  primary_focus: string;
+  average_form_scores: {
+    stance: FormCheckpointScore | null;
+    elbow_alignment: FormCheckpointScore | null;
+    release_point: FormCheckpointScore | null;
+    follow_through: FormCheckpointScore | null;
+    balance: FormCheckpointScore | null;
+    rhythm: FormCheckpointScore | null;
+  };
+  coaching_cues: string[];
+  top_drills: DrillRecommendation[];
+}
+
+export interface DrillLibraryItem {
+  key: string;
+  name: string;
+  description: string;
+  setup: string;
+  checkpoints: string[];
+  reps: number;
+  frequency: string;
+}
+
+// =============================================================================
+// Shooting Coach API Functions
+// =============================================================================
+
+export async function startShootingAnalysis(videoId: number): Promise<{ id: number; video_id: number; status: string; message: string }> {
+  const response = await api.post(`/api/shooting/start/${videoId}`);
+  return response.data;
+}
+
+export async function getShootingSession(sessionId: number): Promise<ShootingSession> {
+  const response = await api.get(`/api/shooting/${sessionId}`);
+  return response.data;
+}
+
+export async function getShootingReport(sessionId: number): Promise<ShootingReport> {
+  const response = await api.get(`/api/shooting/${sessionId}/report`);
+  return response.data;
+}
+
+export async function getShootingSessionsForVideo(videoId: number): Promise<{ video_id: number; sessions: ShootingSession[] }> {
+  const response = await api.get(`/api/shooting/video/${videoId}/sessions`);
+  return response.data;
+}
+
+export async function getDrillLibrary(): Promise<{ drills: DrillLibraryItem[] }> {
+  const response = await api.get('/api/shooting/drills/library');
+  return response.data;
+}
+
 export default api;
