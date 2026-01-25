@@ -1,4 +1,5 @@
 import json
+import logging
 import os
 import tempfile
 from datetime import datetime
@@ -14,6 +15,8 @@ from app.services.storage import StorageService
 from app.services.video_processor import VideoProcessor
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 settings = get_settings()
@@ -153,7 +156,7 @@ async def run_analysis(
             os.unlink(temp_file.name)
 
     except Exception as e:
-        print(f"Analysis error: {e}")
+        logger.exception("Analysis error")
         analysis = db.query(Analysis).filter(Analysis.id == analysis_id).first()
         if analysis:
             analysis.status = AnalysisStatus.ERROR

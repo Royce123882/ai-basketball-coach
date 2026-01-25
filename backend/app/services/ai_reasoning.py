@@ -1,4 +1,5 @@
 import json
+import logging
 from dataclasses import dataclass
 from typing import List, Optional
 
@@ -16,6 +17,7 @@ from app.constants import (
 )
 from app.models.analysis import PossessionType
 
+logger = logging.getLogger(__name__)
 
 @dataclass
 class FeedbackItem:
@@ -99,8 +101,8 @@ Provide structured feedback focusing on decision-making and positioning."""
                 feedbacks=feedbacks
             )
 
-        except Exception as e:
-            print(f"Reasoning analysis error: {e}")
+        except Exception:
+            logger.exception("Reasoning analysis error")
             return ReasoningResult(
                 possession_type=PossessionType.OFFENSE,
                 feedbacks=[FeedbackItem(
@@ -171,8 +173,8 @@ Respond in JSON format:
 
             return json.loads(response.choices[0].message.content)
 
-        except Exception as e:
-            print(f"Summary generation error: {e}")
+        except Exception:
+            logger.exception("Summary generation error")
             return {
                 "strengths": DEFAULT_SUMMARY_STRENGTHS,
                 "improvements": DEFAULT_SUMMARY_IMPROVEMENTS,

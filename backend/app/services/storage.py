@@ -1,4 +1,5 @@
 import io
+import logging
 import os
 import uuid
 from typing import BinaryIO
@@ -6,6 +7,8 @@ from typing import BinaryIO
 from app.config import get_settings
 from minio import Minio
 from minio.error import S3Error
+
+logger = logging.getLogger(__name__)
 
 
 class StorageService:
@@ -27,8 +30,8 @@ class StorageService:
         try:
             if not self.client.bucket_exists(self.bucket):
                 self.client.make_bucket(self.bucket)
-        except S3Error as e:
-            print(f"Error ensuring bucket: {e}")
+        except S3Error:
+            logger.exception("Error ensuring bucket")
 
     def upload_video(self, file: BinaryIO, original_filename: str, content_type: str) -> tuple[str, str]:
         """
@@ -90,5 +93,5 @@ class StorageService:
         """Delete a video from MinIO."""
         try:
             self.client.remove_object(self.bucket, storage_path)
-        except S3Error as e:
-            print(f"Error deleting video: {e}")
+        except S3Error:
+            logger.exception("Error deleting video")
