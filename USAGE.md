@@ -8,24 +8,34 @@ Open your browser and navigate to:
 - **Web App**: http://localhost:3000
 - **API Documentation**: http://localhost:8000/docs
 
-### 2. Upload Your Game Footage
+### 2. Home Page Overview
 
-From the home page, click **"Upload Your Game Film"** or navigate to `/upload`.
+The home page provides two main entry points:
+- **Game Film Analysis** - Click to go to `/upload` for AI-powered video analysis
+- **Training Planner** - Click to go to `/training` for personalized training plans
 
-## Video Requirements
+## Game Film Analysis
 
-### Supported Formats
+### Upload Your Game Footage
+
+From the home page, click **"Game Film Analysis"** to navigate to the upload page (`/upload`).
+
+**Try Demo**: On the upload page, you can also click **"Try Demo Video"** to see the analysis feature in action with a sample basketball video.
+
+### Video Requirements
+
+#### Supported Formats
 - MP4 (recommended)
 - MOV (QuickTime)
 
-### Specifications
+#### Specifications
 | Requirement | Value |
 |-------------|-------|
 | Maximum duration | 10 minutes |
 | Maximum file size | 500MB |
 | Minimum duration | 5 seconds |
 
-### Tips for Best Results
+#### Tips for Best Results
 
 **Camera Position**
 - Position camera at mid-court or corner of the court
@@ -42,9 +52,9 @@ From the home page, click **"Upload Your Game Film"** or navigate to `/upload`.
 - Include multiple possessions for comprehensive feedback
 - Both offensive and defensive plays are analyzed
 
-## Understanding Your Analysis
+### Understanding Your Analysis
 
-### Analysis Process
+#### Analysis Process
 
 When you upload a video, the system processes it through several stages:
 
@@ -55,7 +65,7 @@ When you upload a video, the system processes it through several stages:
 5. **Generating Feedback** - Basketball coaching insights created
 6. **Generating Summary** - Overall game summary produced
 
-### Timeline View
+#### Timeline View
 
 The timeline shows your video divided into possessions:
 
@@ -71,7 +81,7 @@ The timeline shows your video divided into possessions:
 - The white line indicates current playback position
 - Selected possession is highlighted with a white border
 
-### Feedback Cards
+#### Feedback Cards
 
 Each possession includes structured feedback:
 
@@ -96,7 +106,7 @@ Each possession includes structured feedback:
 - `ball_movement` - Passing and handling
 - `transition` - Fast break and defensive transition
 
-### Summary Report
+#### Summary Report
 
 After analysis completes, view the Summary tab for:
 
@@ -105,14 +115,92 @@ After analysis completes, view the Summary tab for:
 - Number of positive observations
 - Number of improvement suggestions
 
-**3 Strengths**
-What you did well during the game
+**3 Strengths** - What you did well during the game
 
-**3 Areas to Improve**
-Priority items to work on in practice
+**3 Areas to Improve** - Priority items to work on in practice
 
-**Focus for Next Game**
-One specific thing to concentrate on
+**Focus for Next Game** - One specific thing to concentrate on
+
+---
+
+## AI Training Planner
+
+The Training Planner creates personalized weekly workout schedules based on your position, skill level, and goals.
+
+### Accessing the Training Planner
+
+From the home page, click **"Training Planner"** to navigate to the training page (`/training`).
+
+### Creating a Player Profile
+
+On the training page, click **"Create Your Player Profile"** (or **"Create New Profile"** if you already have profiles). Fill in the form:
+
+#### Profile Information
+- **Player Name**: Your name
+- **Position**: Point Guard, Shooting Guard, Small Forward, Power Forward, Center, Wing, or Big
+- **Skill Level**: Beginner, Intermediate, Advanced, or Competitive
+
+#### Training Goals
+Select up to 3 training goals:
+- Shooting
+- Ball Handling
+- Defense
+- Conditioning
+- Court Vision
+- Finishing
+- Rebounding
+
+#### Schedule
+- **Days per Week**: 1-7 training days
+- **Minutes per Session**: 30, 45, 60, 75, 90, or 120 minutes
+
+### Using Your Training Plan
+
+After creating a profile, you'll be taken to the profile page (`/training/{profileId}`). From there you can:
+
+1. **Generate a New Plan** - AI creates a weekly training schedule
+2. **View Training Days** - See drills for each day
+3. **Track Progress** - Mark drills and days as complete
+
+#### Training Day View
+
+Each training day includes:
+- **Focus Area** - The skill emphasis for that day
+- **Planned Drills** - Ordered list of exercises
+- **Duration** - Time allocated for each drill
+- **Drill Details**:
+  - Instructions
+  - Sets/Reps (if applicable)
+  - Coaching cues
+  - Easier/harder variations
+
+#### Completing Drills
+
+For each drill, you can:
+- Mark as complete
+- Rate difficulty (1-5)
+- Add personal notes
+- Track actual duration
+
+### Drill Library
+
+The system includes a curated library of basketball drills across categories:
+- Shooting
+- Ball Handling
+- Defense
+- Conditioning
+- Footwork
+- Finishing
+- Passing
+- Rebounding
+
+Each drill is tagged with:
+- Difficulty level (Beginner/Intermediate/Advanced)
+- Required equipment
+- Space requirements
+- Target skills
+
+---
 
 ## Best Practices
 
@@ -121,19 +209,23 @@ One specific thing to concentrate on
 1. **Record regularly** - Upload footage from each game to track progress
 2. **Focus on one thing** - Use the "Focus for Next Game" as your priority
 3. **Review with video** - Click timestamps to see exactly what the AI is referring to
-4. **Track patterns** - Notice if the same feedback appears across multiple games
+4. **Follow training plans** - Complete the AI-generated workouts consistently
+5. **Track patterns** - Notice if the same feedback appears across multiple games
 
 ### For Coaches
 
 1. **Share specific moments** - Use timestamps to reference plays in team meetings
 2. **Prioritize feedback** - Focus on high-confidence observations
 3. **Balance positive/negative** - Use strengths to reinforce good habits
+4. **Assign training plans** - Create profiles for players with customized goals
 
 ### For Teams
 
 1. **Analyze different players** - Each player can upload their perspective
 2. **Compare feedback** - Look for common team-wide improvement areas
 3. **Track progress** - Re-upload similar game situations to measure improvement
+
+---
 
 ## Troubleshooting
 
@@ -168,6 +260,16 @@ One specific thing to concentrate on
 - Very short plays may be grouped together
 - Dead ball time is detected but may have limited feedback
 
+### Training Planner Issues
+
+**"Failed to create profile"**
+- Check that all required fields are filled
+- Ensure the backend service is running
+
+**"Plan generation failed"**
+- The drill library may need to be seeded
+- Check API connectivity
+
 ### Playback Issues
 
 **Video won't play**
@@ -179,31 +281,84 @@ One specific thing to concentrate on
 - Click directly on the timeline to resync
 - Refresh the page if issues persist
 
+---
+
 ## API Usage
 
 For developers integrating with the API:
 
-### Upload Video
+### Video & Analysis
+
+#### Upload Video
 ```bash
 curl -X POST "http://localhost:8000/api/videos/upload" \
   -H "Content-Type: multipart/form-data" \
   -F "file=@your_video.mp4"
 ```
 
-### Start Analysis
+#### Start Analysis
 ```bash
 curl -X POST "http://localhost:8000/api/analysis/start/{video_id}"
 ```
 
-### Get Results
+#### Get Results
 ```bash
 curl "http://localhost:8000/api/analysis/{analysis_id}"
 ```
 
-### Get Summary
+#### Get Summary
 ```bash
 curl "http://localhost:8000/api/analysis/{analysis_id}/summary"
 ```
+
+### Training Planner
+
+#### Create Player Profile
+```bash
+curl -X POST "http://localhost:8000/api/training/profiles" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "John",
+    "position": "point_guard",
+    "skill_level": "intermediate",
+    "primary_goals": ["shooting", "ball_handling"],
+    "training_days_per_week": 4,
+    "minutes_per_session": 60
+  }'
+```
+
+#### List Profiles
+```bash
+curl "http://localhost:8000/api/training/profiles"
+```
+
+#### Create Training Plan
+```bash
+curl -X POST "http://localhost:8000/api/training/plans" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "player_id": 1,
+    "week_start": "2025-01-27",
+    "include_game_insights": true
+  }'
+```
+
+#### Get Training Plan
+```bash
+curl "http://localhost:8000/api/training/plans/{plan_id}"
+```
+
+#### Seed Drill Library
+```bash
+curl -X POST "http://localhost:8000/api/training/drills/seed"
+```
+
+#### List Drills
+```bash
+curl "http://localhost:8000/api/training/drills"
+```
+
+---
 
 ## Feedback Categories Explained
 
@@ -248,6 +403,8 @@ Fast break opportunities and getting back on defense.
 **Example feedback:**
 > "Pushed in transition but settled for a contested mid-range."
 > Try: "Attack the rim or kick to the trailing shooter."
+
+---
 
 ## Privacy & Data
 

@@ -2,7 +2,7 @@ import enum
 from datetime import datetime
 
 from app.db.database import Base
-from sqlalchemy import Column, DateTime, Enum, Float, Integer, String
+from sqlalchemy import Column, DateTime, Enum, Float, ForeignKey, Integer, String
 from sqlalchemy.orm import relationship
 
 
@@ -18,6 +18,7 @@ class Video(Base):
     __tablename__ = "videos"
 
     id = Column(Integer, primary_key=True, index=True)
+    player_id = Column(Integer, ForeignKey("player_profiles.id"), nullable=True)
     filename = Column(String(255), nullable=False)
     original_filename = Column(String(255), nullable=False)
     storage_path = Column(String(512), nullable=False)
@@ -32,6 +33,7 @@ class Video(Base):
     error_message = Column(String(1000), nullable=True)
 
     # Relationships
+    player = relationship("PlayerProfile", back_populates="videos")
     analyses = relationship("Analysis", back_populates="video", cascade="all, delete-orphan")
 
     def __repr__(self):

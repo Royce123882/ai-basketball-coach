@@ -1,4 +1,6 @@
 import base64
+import json
+import logging
 from dataclasses import dataclass
 from typing import List, Optional
 
@@ -11,6 +13,7 @@ from app.constants import (
     VISION_SYSTEM_PROMPT,
 )
 
+logger = logging.getLogger(__name__)
 
 @dataclass
 class VisionAnalysisResult:
@@ -81,7 +84,6 @@ class VisionService:
             )
 
             # Parse response
-            import json
             result = json.loads(response.choices[0].message.content)
 
             return VisionAnalysisResult(
@@ -93,7 +95,7 @@ class VisionService:
             )
 
         except Exception as e:
-            print(f"Vision analysis error: {e}")
+            logger.exception("Vision analysis error")
             return VisionAnalysisResult(
                 description=f"Analysis failed: {str(e)}",
                 confidence=0.0,

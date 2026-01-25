@@ -1,9 +1,17 @@
+import logging
 from contextlib import asynccontextmanager
 
-from app.api import analysis, videos
+from app.api import analysis, training, videos
 from app.db.database import Base, engine
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -33,6 +41,7 @@ app.add_middleware(
 # Include routers
 app.include_router(videos.router, prefix="/api/videos", tags=["videos"])
 app.include_router(analysis.router, prefix="/api/analysis", tags=["analysis"])
+app.include_router(training.router, prefix="/api/training", tags=["training"])
 
 
 @app.get("/")
