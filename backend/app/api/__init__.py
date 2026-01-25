@@ -1,3 +1,3 @@
-from . import analysis, shooting, videos
+from . import analysis, training, videos
 
-__all__ = ["videos", "analysis", "shooting"]
+__all__ = ["videos", "analysis", "training"]
