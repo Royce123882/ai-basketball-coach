@@ -1,7 +1,7 @@
 import logging
 from contextlib import asynccontextmanager
 
-from app.api import analysis, export, training, videos
+from app.api import analysis, chat, export, training, videos
 from app.db.database import Base, engine
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -43,6 +43,7 @@ app.include_router(videos.router, prefix="/api/videos", tags=["videos"])
 app.include_router(analysis.router, prefix="/api/analysis", tags=["analysis"])
 app.include_router(training.router, prefix="/api/training", tags=["training"])
 app.include_router(export.router, prefix="/api/export", tags=["export"])
+app.include_router(chat.router, prefix="/api/chat", tags=["chat"])
 
 
 @app.get("/")

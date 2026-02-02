@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
+import ChatbotWidget from '@/components/ChatbotWidget';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -35,6 +36,7 @@ export default function RootLayout({
             </div>
           </nav>
           <main>{children}</main>
+          <ChatbotWidget />
         </div>
       </body>
     </html>

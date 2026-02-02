@@ -396,4 +396,10 @@ export async function exportToGoogleDocs(
   return response.data;
 }
 
+// Chat
+export async function sendChatMessage(message: string, history?: { role: string; content: string }[]): Promise<{ reply: string }> {
+  const response = await api.post('/api/chat/', { message, history });
+  return response.data;
+}
+
 export default api;
